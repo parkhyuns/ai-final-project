@@ -9,6 +9,8 @@
     13주차의 첫 번째 일입니다. 고치기 전에 「명세」부터 복원하세요.
 """
 import csv
+import re
+from decimal import Decimal, InvalidOperation
 
 import config
 
@@ -36,8 +38,27 @@ def 정제(행들, 설정):
             continue
 
         try:
-            값 = int(원값)
-        except ValueError:
+            if 설정["이름"] == "운동기록":
+                표기 = 원값.strip()
+                시간단위 = 표기.endswith("시간")
+                if 시간단위:
+                    표기 = 표기[:-2].strip()
+                elif 표기.endswith("분"):
+                    표기 = 표기[:-1].strip()
+
+                숫자형식 = r"[+-]?(?:[0-9]+|[0-9]{1,3}(?:,[0-9]{3})+)(?:\.[0-9]+)?"
+                if re.fullmatch(숫자형식, 표기) is None:
+                    raise ValueError
+
+                분값 = Decimal(표기.replace(",", ""))
+                if 시간단위:
+                    분값 *= Decimal(60)
+                if 분값 != 분값.to_integral_value():
+                    raise ValueError
+                값 = int(분값)
+            else:
+                값 = int(원값)
+        except (ValueError, InvalidOperation):
             버림["숫자가 아님"] += 1
             continue
 
