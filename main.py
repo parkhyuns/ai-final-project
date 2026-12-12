@@ -10,6 +10,7 @@
 """
 import csv
 import re
+import sys
 from decimal import Decimal, InvalidOperation
 
 import config
@@ -127,7 +128,12 @@ def 분석하고_출력하기(남김, 설정):
 
 
 def main():
-    설정 = config.설정()
+    if len(sys.argv) >= 2:
+        이름 = sys.argv[1]
+    else:
+        이름 = config.사용할_도메인
+
+    설정 = config.DOMAINS[이름]
     print("=== %s 분석 ===" % 설정["이름"])
 
     행들 = 읽기(설정["파일"])
